@@ -1,7 +1,7 @@
 "use client"
 
-import { Ref, forwardRef, useState } from "react"
-import Image, { ImageProps } from "next/image"
+import { useState } from "react"
+import Image from "next/image"
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion"
 
 import { getRandomNumberInRange } from "@/app/src/lib/getRandomNumberInRange"
@@ -9,11 +9,7 @@ import { cn } from "@/app/src/lib/utils"
 
 import styles from "./styles.module.css"
 
-const MotionImage = motion.create(
-  forwardRef((props: ImageProps, ref: Ref<HTMLImageElement>) => (
-    <Image ref={ref} {...props} />
-  ))
-)
+const MotionImage = motion.create(Image)
 
 type Direction = "left" | "right"
 

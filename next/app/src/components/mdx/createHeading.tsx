@@ -1,5 +1,3 @@
-import React from "react"
-
 import { cn } from "../../lib/utils"
 
 interface HeadingProps {
@@ -29,28 +27,28 @@ export function createHeading(level) {
     "text-base md:text-lg",
     "text-small md:text-base",
   ]
-  return ({ children, className, text }: HeadingProps) => {
+  const Tag = `h${level}` as "h1"
+
+  return function Heading({ children, className, text }: HeadingProps) {
     const child =
       typeof children === "string" ? children : children?.props?.children
-    let slug = slugify(text || child || "")
-    return React.createElement(
-      `h${level}`,
-      {
-        id: slug,
-        className: cn(baseTextStyle, sizes[level - 1], className, "group"),
-      },
-      [
-        React.createElement("a", {
-          href: `#${slug}`,
-          key: `link-${slug}`,
-          className: cn(
+    const slug = slugify(text || child || "")
+    return (
+      <Tag
+        id={slug}
+        className={cn(baseTextStyle, sizes[level - 1], className, "group")}
+      >
+        <a
+          href={`#${slug}`}
+          className={cn(
             "anchor",
             "no-underline -ml-[calc(2ch_+_8px)] pr-2 opacity-[0.01] transition group-hover:opacity-40"
-          ),
-          children: "#",
-        }),
-      ],
-      children
+          )}
+        >
+          #
+        </a>
+        {children}
+      </Tag>
     )
   }
 }

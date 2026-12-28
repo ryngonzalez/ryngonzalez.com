@@ -11,6 +11,7 @@ import { highlight } from "sugar-high"
 
 import { cn } from "../../lib/utils"
 import { Placeholder } from "../ui/Placeholder"
+import { Video } from "./Video"
 import { createHeading } from "./createHeading"
 import { extractText } from "./extractText"
 import { LiveCode } from "./sandpack"
@@ -106,50 +107,55 @@ async function ImageLoader(props) {
   )
 }
 
-async function RoundedImage(props) {
-  const sharedProps: ImageProps = {
-    alt: props.alt,
+async function getBlur(src: string) {
+  try {
+    const buffer = await fs.readFile(path.join(process.cwd(), "public", src))
+    const { base64, metadata } = await getPlaiceholder(buffer)
+    return { base64, height: metadata.height, width: metadata.width }
+  } catch (e) {
+    return { error: e as Error }
+  }
+}
+
+async function RoundedImage({ alt = "", ...props }) {
+  const sharedProps: Omit<ImageProps, "alt"> = {
     className: "rounded-lg overflow-hidden w-full",
     width: props.width || 480,
     height: props.height || 480,
     loading: "lazy",
-    ...props,
+    ...(props as { src: string }),
   }
+  const blur = await getBlur(props.src)
 
-  try {
-    const file = path.join(process.cwd(), "public", props.src)
-    const buffer = await fs.readFile(file)
-    const {
-      metadata: { height, width },
-      ...plaiceholder
-    } = await getPlaiceholder(buffer)
-
+  if (!blur.error) {
     return (
       <Image
         {...sharedProps}
-        blurDataURL={plaiceholder.base64}
+        alt={alt}
+        blurDataURL={blur.base64}
         placeholder="blur"
-        height={height}
-        width={width}
+        height={blur.height}
+        width={blur.width}
       />
     )
-  } catch (e) {
-    if (process.env.NODE_ENV === "development") {
-      return (
-        <>
-          <Image
-            {...sharedProps}
-            className={cn("border-4 border-red-300", sharedProps.className)}
-          />
-          <span className="text-red-900 bg-red-200 rounded-sm p-2">
-            {e.message}
-          </span>
-        </>
-      )
-    } else {
-      return <Image {...sharedProps} />
-    }
   }
+
+  if (process.env.NODE_ENV === "development") {
+    return (
+      <>
+        <Image
+          {...sharedProps}
+          alt={alt}
+          className={cn("border-4 border-red-300", sharedProps.className)}
+        />
+        <span className="text-red-900 bg-red-200 rounded-sm p-2">
+          {blur.error.message}
+        </span>
+      </>
+    )
+  }
+
+  return <Image {...sharedProps} alt={alt} />
 }
 
 function Callout(props) {
@@ -230,12 +236,6 @@ function HorizontalRule() {
 function Code({ children, ...props }) {
   let codeHTML = highlight(children)
   return <code dangerouslySetInnerHTML={{ __html: codeHTML }} {...props} />
-}
-
-function Video({ className, ...props }) {
-  return (
-    <video className={cn("mb-4 mx-auto", className)} playsInline {...props} />
-  )
 }
 
 let components = {

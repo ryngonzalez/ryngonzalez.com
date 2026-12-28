@@ -46,9 +46,8 @@ export function Testimonial({
 
 export function TestimonialsSection() {
   const containerRef = useRef<HTMLDivElement>(null)
-  function handleClick(event: React.MouseEvent<HTMLDivElement, MouseEvent>) {
+  function scrollByCard(direction: number) {
     const container = containerRef.current
-    const direction = event.clientX > (container?.clientWidth || 0) / 2 ? 1 : -1
     const currentCard = container?.querySelector(
       ".snap-start:not(.hidden)"
     ) as HTMLElement
@@ -58,17 +57,9 @@ export function TestimonialsSection() {
     })
   }
 
-  function generateNavigationHandler(direction: number) {
-    return () => {
-      const container = containerRef.current
-      const currentCard = container?.querySelector(
-        ".snap-start:not(.hidden)"
-      ) as HTMLElement
-      container?.scrollBy({
-        left: direction * currentCard.offsetWidth,
-        behavior: "smooth",
-      })
-    }
+  function handleClick(event: React.MouseEvent<HTMLDivElement, MouseEvent>) {
+    const width = containerRef.current?.clientWidth || 0
+    scrollByCard(event.clientX > width / 2 ? 1 : -1)
   }
 
   function onMouseEvent(event: React.MouseEvent<HTMLDivElement, MouseEvent>) {
@@ -206,10 +197,10 @@ export function TestimonialsSection() {
       </div>
 
       <div className="flex gap-4 justify-center hover-hover:hidden mb-4 sm:mb-0 mt-4 md:mt-8">
-        <button onClick={generateNavigationHandler(-1)}>
+        <button onClick={() => scrollByCard(-1)}>
           <img src="/icons/left.svg" alt="Previous testimonial" />
         </button>
-        <button onClick={generateNavigationHandler(1)}>
+        <button onClick={() => scrollByCard(1)}>
           <img src="/icons/right.svg" alt="Next testimonial" />
         </button>
       </div>

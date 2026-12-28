@@ -148,6 +148,7 @@ export async function GET(request: Request) {
                 {postImage && (
                   <img
                     src={postImage}
+                    alt=""
                     height={280}
                     width={480}
                     style={{ objectFit: "cover", objectPosition: "top" }}

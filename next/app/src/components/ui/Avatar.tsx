@@ -1,7 +1,7 @@
 "use client"
 
-import React, { Ref } from "react"
-import Image, { ImageProps } from "next/image"
+import React from "react"
+import Image from "next/image"
 import { motion } from "framer-motion"
 
 import { cn } from "@/app/src/lib/utils"
@@ -11,11 +11,7 @@ type AvatarProps = {
   alt: string
   className?: string
 }
-const MotionImage = motion.create(
-  React.forwardRef((props: ImageProps, ref: Ref<HTMLImageElement>) => (
-    <Image ref={ref} {...props} />
-  ))
-)
+const MotionImage = motion.create(Image)
 
 function Avatar({ src, alt, className, ...rest }: AvatarProps) {
   const [imageLoading, setImageLoading] = React.useState(true)

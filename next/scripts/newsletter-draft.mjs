@@ -107,15 +107,17 @@ const components = {
     margin: "0 0 20px",
   }),
   StaticTweet: () => h(SeeOnSite, { label: "See the tweet on my site" }),
+  Iframe: () => h(SeeOnSite, { label: "Watch the video on my site" }),
   LiveCode: () => h(SeeOnSite, { label: "Try the live code on my site" }),
 }
 
-const source = fs.readFileSync(
-  path.join(root, "content", collection, `${slug}.mdx`),
-  "utf-8"
-)
+// Email clients drop iframes, and MDX only swaps out capitalized tags.
+const source = fs
+  .readFileSync(path.join(root, "content", collection, `${slug}.mdx`), "utf-8")
+  .replace(/<(\/?)iframe/g, "<$1Iframe")
 const { frontmatter, ...mdx } = await serialize(source, {
   parseFrontmatter: true,
+  blockJS: false,
   mdxOptions: { remarkPlugins: [remarkGfm] },
   scope: { cn: () => "", styles: {} },
 })

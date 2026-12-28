@@ -170,7 +170,9 @@ function renderEmail(postUrl, { frontmatter, ...mdx }) {
       )
     )
   )
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${body}</body></html>`
+  // React adds these to speed up web pages. They do nothing in an email.
+  const html = body.replace(/<link rel="preload"[^>]*>/g, "")
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${html}</body></html>`
 }
 
 async function resend(method, endpoint, body) {

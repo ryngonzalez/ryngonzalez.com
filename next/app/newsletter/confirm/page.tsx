@@ -24,9 +24,11 @@ const messages = {
   },
 }
 
-export default function Page({ searchParams }) {
-  const { token, status } = searchParams
-  const message = messages[status] ?? (token ? null : messages.expired)
+export default async function Page({
+  searchParams,
+}: PageProps<"/newsletter/confirm">) {
+  const { token, status } = await searchParams
+  const message = messages[String(status)] ?? (token ? null : messages.expired)
 
   return (
     <section className="max-w-2xl mx-auto flex flex-col gap-4 px-4 mt-8 mb-16">

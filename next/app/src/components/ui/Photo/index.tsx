@@ -9,7 +9,7 @@ import { cn } from "@/app/src/lib/utils"
 
 import styles from "./styles.module.css"
 
-const MotionImage = motion(
+const MotionImage = motion.create(
   forwardRef((props: ImageProps, ref: Ref<HTMLImageElement>) => (
     <Image ref={ref} {...props} />
   ))

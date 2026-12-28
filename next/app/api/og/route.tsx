@@ -1,36 +1,41 @@
-import { ImageResponse } from "next/server"
+import { readFile } from "node:fs/promises"
+import path from "node:path"
+import { ImageResponse } from "next/og"
 
 import { siteConfig } from "@/app/src/config/site"
 import { cn } from "@/app/src/lib/utils"
 
-export const runtime = "edge"
-
-// Make the image and font requests outside of the handler
-const imageRequest = fetch(
-  new URL("@/public/stickers/headshot.jpg", import.meta.url)
-).then((res) => res.arrayBuffer())
-
 const fontName = "Boogaloo-Regular"
-const fontRequest = fetch(
-  new URL("@/public/Boogaloo-Regular.ttf", import.meta.url)
-).then((res) => res.arrayBuffer())
+const headshotFile = readFile(
+  path.join(process.cwd(), "public/stickers/headshot.jpg")
+)
+const fontFile = readFile(
+  path.join(process.cwd(), "public/Boogaloo-Regular.ttf")
+)
+
+function toDataUrl(image: Buffer, type: string) {
+  return `data:${type};base64,${image.toString("base64")}`
+}
 
 // The image parameter comes from the URL, so only load our own post images.
 // Otherwise anyone could put any picture in a preview with Kathryn's name on it.
-function getPostImageUrl(image: string | null, requestUrl: string) {
+async function getPostImage(image: string | null, requestUrl: string) {
   if (!image) return
   const { origin } = new URL(requestUrl)
   const url = new URL(image, origin)
-  if (url.origin === origin && url.pathname.startsWith("/blog/images/")) {
-    return url.href
-  }
+  if (url.origin !== origin || !url.pathname.startsWith("/blog/images/")) return
+
+  const response = await fetch(url)
+  const type = response.headers.get("content-type")
+  if (!response.ok || !type?.startsWith("image/")) return
+  return toDataUrl(Buffer.from(await response.arrayBuffer()), type)
 }
 
 export async function GET(request: Request) {
   try {
     // Load the image and font data
-    const imgData = await imageRequest
-    const fontData = await fontRequest
+    const headshot = toDataUrl(await headshotFile, "image/jpeg")
+    const fontData = await fontFile
 
     // Parse the URL query parameters
     const { searchParams } = new URL(request.url)
@@ -38,8 +43,8 @@ export async function GET(request: Request) {
     const hasTitle = searchParams.has("title")
     const title = hasTitle ? searchParams.get("title") : undefined
 
-    const imageUrl = getPostImageUrl(searchParams.get("image"), request.url)
-    const hasImage = Boolean(imageUrl)
+    const postImage = await getPostImage(searchParams.get("image"), request.url)
+    const hasImage = Boolean(postImage)
 
     const hasDate = searchParams.has("date")
     const date = hasDate ? searchParams.get("date") : undefined
@@ -70,7 +75,7 @@ export async function GET(request: Request) {
                 alt="Kathryn Gonzalez"
                 height={hasTitle ? 128 : 200}
                 width={hasTitle ? 128 : 200}
-                src={imgData as unknown as string}
+                src={headshot}
                 tw="relative rounded-full"
               />
             </div>
@@ -140,9 +145,9 @@ export async function GET(request: Request) {
                   gap: 48,
                 }}
               >
-                {imageUrl && (
+                {postImage && (
                   <img
-                    src={imageUrl}
+                    src={postImage}
                     height={280}
                     width={480}
                     style={{ objectFit: "cover", objectPosition: "top" }}

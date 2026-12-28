@@ -1,5 +1,5 @@
 import "@/app/globals.css"
-import { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Analytics } from "@vercel/analytics/react"
 
 import { ThemeProvider } from "@/app/src/components/theme-provider"
@@ -16,6 +16,10 @@ import { cn } from "@/app/src/lib/utils"
 
 import { SiteHeader } from "./src/components/ui/SiteHeader"
 
+export const viewport: Viewport = {
+  themeColor: "white",
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://ryngonzalez.com"),
   title: {
@@ -23,7 +27,6 @@ export const metadata: Metadata = {
     template: `%s - ${siteConfig.name}`,
   },
   description: siteConfig.description,
-  themeColor: [{ color: "white" }],
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-touch-icon.png",

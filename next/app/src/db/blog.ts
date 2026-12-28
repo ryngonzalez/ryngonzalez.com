@@ -1,6 +1,5 @@
 import fs from "fs"
 import path from "path"
-import { P } from "@upstash/redis/zmscore-10fd3773"
 import { compileMDX } from "next-mdx-remote/rsc"
 
 import { Post } from "../types/blog/Post"

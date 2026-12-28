@@ -13,7 +13,7 @@ import { Icons } from "../icons"
 import { HeaderLink } from "./HeaderLink"
 import { NavigationLinks } from "./NavigationLinks"
 
-const MotionLink = motion(Link)
+const MotionLink = motion.create(Link)
 
 export function SiteHeader({ showLogo = true }) {
   const pathname = usePathname()

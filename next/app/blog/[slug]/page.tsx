@@ -27,8 +27,9 @@ function generateOgImage(title: string, date?: string, image?: string) {
 
 export async function generateMetadata({
   params,
-}): Promise<Metadata | undefined> {
-  let post = (await getAllPosts()).find((post) => post.slug === params.slug)
+}: PageProps<"/blog/[slug]">): Promise<Metadata | undefined> {
+  const { slug } = await params
+  let post = (await getAllPosts()).find((post) => post.slug === slug)
   if (!post) {
     return
   }
@@ -74,8 +75,9 @@ function formatDate(date: string) {
   })
 }
 
-export default async function Blog({ params }) {
-  let post = (await getAllPosts()).find((post) => post.slug === params.slug)
+export default async function Blog({ params }: PageProps<"/blog/[slug]">) {
+  const { slug } = await params
+  let post = (await getAllPosts()).find((post) => post.slug === slug)
 
   if (!post) {
     notFound()

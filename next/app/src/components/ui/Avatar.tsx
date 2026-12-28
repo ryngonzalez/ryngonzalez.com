@@ -11,7 +11,7 @@ type AvatarProps = {
   alt: string
   className?: string
 }
-const MotionImage = motion(
+const MotionImage = motion.create(
   React.forwardRef((props: ImageProps, ref: Ref<HTMLImageElement>) => (
     <Image ref={ref} {...props} />
   ))

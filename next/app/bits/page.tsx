@@ -3,25 +3,15 @@ import { Suspense } from "react"
 import { createHeading } from "../src/components/mdx/createHeading"
 import { CustomMDX } from "../src/components/mdx/mdx"
 import { Placeholder } from "../src/components/ui/Placeholder"
+import { PostAge } from "../src/components/ui/PostAge"
 import { getBitsPosts } from "../src/db/blog"
 
-function formatDate(dateString: string) {
-  const date = new Date(dateString)
-  const today = new Date()
-  const diff = today.getTime() - date.getTime()
-  // If the date is less than 90 days ago, return the full date
-  if (diff >= 1000 * 60 * 60 * 24 * 90) {
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
-  } else {
-    // Otherwise return the relative date
-    return new Intl.RelativeTimeFormat("en", {
-      style: "long",
-    }).format(-Math.round(diff / (1000 * 60 * 60 * 24)), "day")
-  }
+function formatDate(date: string) {
+  return new Date(date).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  })
 }
 
 const BitsHeading = createHeading(3)
@@ -52,7 +42,8 @@ export default async function Page() {
               >
                 {post.metadata.title}
                 <span className="block md:inline font-mono uppercase text-base text-secondary-foreground ml-0 md:ml-4">
-                  {formatDate(post.metadata.publishedDate)}
+                  {formatDate(post.metadata.publishedDate)}{" "}
+                  <PostAge date={post.metadata.publishedDate} />
                 </span>
               </BitsHeading>
               <Suspense fallback={<Placeholder className="h-96" />}>

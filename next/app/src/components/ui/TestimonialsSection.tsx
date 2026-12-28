@@ -207,10 +207,10 @@ export function TestimonialsSection() {
 
       <div className="flex gap-4 justify-center hover-hover:hidden mb-4 sm:mb-0 mt-4 md:mt-8">
         <button onClick={generateNavigationHandler(-1)}>
-          <img src="/icons/left.svg" />
+          <img src="/icons/left.svg" alt="Previous testimonial" />
         </button>
         <button onClick={generateNavigationHandler(1)}>
-          <img src="/icons/right.svg" />
+          <img src="/icons/right.svg" alt="Next testimonial" />
         </button>
       </div>
     </div>

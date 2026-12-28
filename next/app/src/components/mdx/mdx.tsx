@@ -281,6 +281,8 @@ export async function CustomMDX(props) {
       components={{ ...components, ...(props.components || {}) }}
       className={styles.mdxContainer}
       options={{
+        // Our own posts use expressions, which v6 strips by default
+        blockJS: false,
         mdxOptions: {
           remarkPlugins: [remarkGfm],
         },

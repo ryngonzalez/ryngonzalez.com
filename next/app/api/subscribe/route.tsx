@@ -1,31 +1,24 @@
 import { NextResponse } from "next/server"
 
+import { normalizeEmail, sendConfirmation } from "@/app/src/lib/newsletter"
+
 export async function POST(request: Request) {
+  const body = await request.json().catch(() => null)
+  const email = normalizeEmail(body?.email)
+  if (!email) {
+    return NextResponse.json({ error: "Invalid email" }, { status: 400 })
+  }
+
+  // Hidden field that only bots fill in
+  if (body.website) {
+    return NextResponse.json({ ok: true })
+  }
+
   try {
-    const { email } = await request.json()
-    console.log(email)
-
-    const response = await fetch(
-      `https://api.buttondown.email/v1/subscribers`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Token ${process.env.BUTTON_DOWN_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email }),
-      }
-    )
-
-    if (response.ok) {
-      const responseBody = await response.json()
-      return NextResponse.json({ responseBody }, { status: 200 })
-    }
-
-    const { email: errors } = await response.json()
-    return NextResponse.json({ errors }, { status: 400 })
+    await sendConfirmation(email)
+    return NextResponse.json({ ok: true })
   } catch (error) {
-    console.log(error)
-    return NextResponse.json({ error }, { status: 400 })
+    console.error(error)
+    return NextResponse.json({ error: "Could not sign up" }, { status: 502 })
   }
 }

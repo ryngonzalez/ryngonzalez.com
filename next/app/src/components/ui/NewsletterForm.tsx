@@ -6,10 +6,10 @@ import { RotatingLines } from "react-loader-spinner"
 export const useSubscribe = () => {
   const [state, dispatch] = React.useReducer(transition, FormState.Start)
 
-  const handleSubmit = async (email?: string) => {
+  const handleSubmit = async (email?: string, website?: string) => {
     dispatch(FormEvent.Submit)
     try {
-      await subscribe(email)
+      await subscribe(email, website)
       dispatch(FormEvent.Saved)
     } catch (error) {
       dispatch(FormEvent.Errored)
@@ -19,16 +19,15 @@ export const useSubscribe = () => {
   return [handleSubmit, { state, dispatch }] as const
 }
 
-export function subscribe(email?: string) {
+export function subscribe(email?: string, website?: string) {
   if (!email) {
     return
   }
-  const params = new URLSearchParams({ email } as Record<string, string>)
   return new Promise((resolve, reject) => {
     window
       .fetch(`/api/subscribe`, {
         method: "POST",
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, website }),
       })
       .then((response) => {
         if (response.ok) {
@@ -81,7 +80,7 @@ export function NewsletterForm() {
   const handleSubmit = (evt) => {
     evt.preventDefault()
     const email = evt.target.email.value
-    return subscribe(email)
+    return subscribe(email, evt.target.website.value)
   }
 
   return (
@@ -95,6 +94,14 @@ export function NewsletterForm() {
           placeholder="Your email"
           required
         />
+        <input
+          className="hidden"
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+        />
         <button
           type="submit"
           className="bg-black rounded-lg text-white py-2 px-3"
@@ -107,12 +114,12 @@ export function NewsletterForm() {
               <RotatingLines strokeColor="currentColor" width="20" />
             </div>
           )}
-          {state === FormState.Done && "Subscribed!"}
+          {state === FormState.Done && "Almost there!"}
         </button>
       </div>
       {state === FormState.Done && (
         <p className="text-sm block">
-          Thanks! Check your inbox — we sent you a confirmation email.
+          Thanks! Check your inbox and confirm your subscription to finish.
         </p>
       )}
       {state === FormState.Error && (

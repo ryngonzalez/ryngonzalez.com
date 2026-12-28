@@ -26,8 +26,10 @@ export const metadata: Metadata = {
   themeColor: [{ color: "white" }],
   icons: {
     icon: "/favicon.ico",
-    shortcut: "/favicon-16x16.png",
     apple: "/apple-touch-icon.png",
+  },
+  alternates: {
+    types: { "application/rss+xml": siteConfig.links.rss },
   },
   openGraph: {
     url: "https://ryngonzalez.com",

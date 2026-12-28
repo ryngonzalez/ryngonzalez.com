@@ -16,7 +16,7 @@ function IndexPage() {
         </h1>
         <NavigationLinks className="" />
       </header> */}
-      <section className="w-full flex flex-col items-start gap-6 md:gap-10 pb-4 md:pb-8 m-auto">
+      <section className="w-full flex flex-col items-start gap-6 md:gap-10 pb-4 md:pb-8 m-auto overflow-x-clip">
         <div className="w-full flex flex-col items-start gap-6 md:gap-10 px-4 md:px-8">
           <PageHeader />
           <div className="grid grid-cols-6 gap-6 md:gap-10 z-10">

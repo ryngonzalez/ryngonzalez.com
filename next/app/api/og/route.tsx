@@ -15,6 +15,17 @@ const fontRequest = fetch(
   new URL("@/public/Boogaloo-Regular.ttf", import.meta.url)
 ).then((res) => res.arrayBuffer())
 
+// The image parameter comes from the URL, so only load our own post images.
+// Otherwise anyone could put any picture in a preview with Kathryn's name on it.
+function getPostImageUrl(image: string | null, requestUrl: string) {
+  if (!image) return
+  const { origin } = new URL(requestUrl)
+  const url = new URL(image, origin)
+  if (url.origin === origin && url.pathname.startsWith("/blog/images/")) {
+    return url.href
+  }
+}
+
 export async function GET(request: Request) {
   try {
     // Load the image and font data
@@ -27,8 +38,8 @@ export async function GET(request: Request) {
     const hasTitle = searchParams.has("title")
     const title = hasTitle ? searchParams.get("title") : undefined
 
-    const hasImage = searchParams.has("image")
-    const imageUrl = hasImage ? searchParams.get("image") : undefined
+    const imageUrl = getPostImageUrl(searchParams.get("image"), request.url)
+    const hasImage = Boolean(imageUrl)
 
     const hasDate = searchParams.has("date")
     const date = hasDate ? searchParams.get("date") : undefined
@@ -129,9 +140,9 @@ export async function GET(request: Request) {
                   gap: 48,
                 }}
               >
-                {hasImage && imageUrl && (
+                {imageUrl && (
                   <img
-                    src={`https://${process.env.VERCEL_URL}${imageUrl}`}
+                    src={imageUrl}
                     height={280}
                     width={480}
                     style={{ objectFit: "cover", objectPosition: "top" }}

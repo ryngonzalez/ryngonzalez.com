@@ -1,6 +1,7 @@
 export type SiteConfig = typeof siteConfig
 
 export const siteConfig = {
+  url: "https://www.ryngonzalez.com",
   navName: "KG",
   subtitle: "Independent Design and Engineering Director",
   name: "Kathryn Gonzalez - Independent Design and Engineering Director",
@@ -25,6 +26,6 @@ export const siteConfig = {
     threads: "https://threads.net/@kathrynmichelleg",
     github: "https://github.com/ryngonzalez",
     linkedin: "https://www.linkedin.com/in/ryngonzalez/",
-    readcv: "https://read.cv/kathryngonzalez",
+    rss: "/feed.xml",
   },
 }

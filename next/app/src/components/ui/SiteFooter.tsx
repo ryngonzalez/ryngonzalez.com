@@ -75,9 +75,9 @@ export default function SiteFooter() {
             <Icons.linkedin className="h-5 w-5 stroke-current" />
             LinkedIn
           </SocialButton>
-          <SocialButton href={siteConfig.links.readcv}>
-            <Icons.readcv className="h-5 w-5 fill-current" />
-            ReadCV
+          <SocialButton href={siteConfig.links.rss}>
+            <Icons.rss className="h-5 w-5 stroke-current" />
+            RSS
           </SocialButton>
           <span className="col-span-full w-full text-center text-primary-foreground mt-8">
             &copy; {new Date().getFullYear()} Kathryn Gonzalez -{" "}

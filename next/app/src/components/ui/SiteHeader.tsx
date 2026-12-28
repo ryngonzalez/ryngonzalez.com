@@ -20,14 +20,17 @@ export function SiteHeader({ showLogo = true }) {
   const isHome = pathname === "/"
   const headerLinks = [
     {
+      label: "GitHub",
       href: siteConfig.links.github,
       icon: <Icons.gitHub className="h-5 w-5 fill-current" />,
     },
     {
+      label: "Twitter",
       href: siteConfig.links.twitter,
       icon: <Icons.twitter className="h-5 w-5 fill-current" />,
     },
     {
+      label: "Threads",
       href: siteConfig.links.threads,
       icon: <Icons.threads className="h-5 w-5 fill-current" />,
     },
@@ -90,6 +93,7 @@ export function SiteHeader({ showLogo = true }) {
                   key={index}
                   href={link.href}
                   target="_blank"
+                  aria-label={link.label}
                   className="aspect-square"
                 >
                   {link.icon}

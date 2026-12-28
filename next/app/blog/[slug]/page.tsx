@@ -6,6 +6,7 @@ import { getAllPosts } from "app/src/db/blog"
 import { CustomMDX } from "@/app/src/components/mdx/mdx"
 import { BlogFooter } from "@/app/src/components/ui/BlogFooter"
 import { Placeholder } from "@/app/src/components/ui/Placeholder"
+import { PostAge } from "@/app/src/components/ui/PostAge"
 
 export const dynamic = "force-static"
 
@@ -65,33 +66,12 @@ export async function generateMetadata({
 }
 
 function formatDate(date: string) {
-  let currentDate = new Date()
-  let targetDate = new Date(date)
-
-  let yearsAgo = currentDate.getFullYear() - targetDate.getFullYear()
-  let monthsAgo = currentDate.getMonth() - targetDate.getMonth()
-  let daysAgo = currentDate.getDate() - targetDate.getDate()
-
-  let formattedDate = ""
-
-  if (yearsAgo > 0) {
-    formattedDate = `${yearsAgo}y ago`
-  } else if (monthsAgo > 0) {
-    formattedDate = `${monthsAgo}mo ago`
-  } else if (daysAgo > 0) {
-    formattedDate = `${daysAgo}d ago`
-  } else {
-    formattedDate = "Today"
-  }
-
-  let fullDate = targetDate.toLocaleString("en-us", {
+  return new Date(date).toLocaleString("en-us", {
     month: "long",
     day: "numeric",
     year: "numeric",
     timeZone: "America/Los_Angeles",
   })
-
-  return `${fullDate} (${formattedDate})`
 }
 
 export default async function Blog({ params }) {
@@ -116,7 +96,9 @@ export default async function Blog({ params }) {
             description: post.metadata.subtitle,
             image: post.metadata.image
               ? `https://ryngonzalez.com${post.metadata.image}`
-              : `https://ryngonzalez.com/og?title=${post.metadata.title}`,
+              : `https://ryngonzalez.com${generateOgImage(
+                  post.metadata.title
+                )}`,
             url: `https://ryngonzalez.com/blog/${post.slug}`,
             author: {
               "@type": "Person",
@@ -135,7 +117,8 @@ export default async function Blog({ params }) {
         <div className="flex justify-between items-center font-mono">
           <Suspense fallback={<p className="h-5" />}>
             <p className="text-xs text-neutral-600 dark:text-neutral-400 uppercase tracking-widest">
-              {formatDate(post.metadata.publishedDate)}
+              {formatDate(post.metadata.publishedDate)}{" "}
+              <PostAge date={post.metadata.publishedDate} />
             </p>
           </Suspense>
         </div>
